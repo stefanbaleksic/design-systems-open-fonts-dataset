@@ -1,0 +1,47 @@
+# Codebook: nazivi fontova u npm paketima dizajn sistema (verzija v0.1)
+
+Status: verzija 0.1 (12.12.2026.), pre pilota. Sledi pilot na 28 jedinica, validacija na 27, pa zaključavanje protokola.
+
+## 1. Cilj i jedinica analize
+
+- **Cilj:** proveriti nezavisnim kodiranjem dve odluke koje je u skupu podataka Design System Open Fonts doneo skript, a ne merenje: (F1) da li je naziv deklarisan u paketu marka/prilagođeni font, sistemski rezervni font ili uopšte nije naziv fonta, i (F2) kojoj porodici iz kataloga taj naziv odgovara. Merenja samih fontova (fajlovi, OpenType funkcije, pokrivenost pisma, licenca iz METADATA.pb) nisu predmet kodiranja.
+- **Jedinica kodiranja:** jedna jedinica = jedan npm paket dizajn sistema u tačnoj verziji (sha256 tarballa naveden u zaglavlju) sa svim nazivima familija koje je skript našao u paketu. Paketi sa više od 20 deklaracija podeljeni su u delove (--1, --2, ...) po abecednom redu naziva. Kodira se svaka deklaracija posebno.
+- **Obuhvat:** 904 deklaracije u 112 jedinica (104 paketa sa deklaracijama; ostalih 39 paketa nema nijedan pronađeni font, pa nemaju šta da se kodira).
+- **Pilot i validacija:** 28 i 27 jedinica, stratifikovani slučajni izbor (seme 20261212) po tome sadrži li jedinica naziv koji nije font, marku/prilagođen font i sistemski font. Glavno kodiranje (T1) obuhvata svih 112 jedinica.
+- **Tekst jedinice:** zaglavlje (paket, verzija, sha256), a za svaku deklaraciju: navedena familija tačno kako je napisana u paketu, broj pojavljivanja, do 3 isečka iz različitih fajlova paketa i do 6 kandidata iz kataloga. Kandidati su izabrani automatskom sličnošću naziva i nisu poređani po verovatnoći; tačan odgovor ne mora da bude među njima.
+
+## 2. Stavke (jedan red po deklaraciji)
+
+- **F1. Uloga naziva:**
+  - `brand_or_custom` = naziv porodice koja nije uobičajeni sistemski font: font marke, prilagođeni font dizajn sistema ili javni font koji se uvozi (Inter, IBM Plex Sans, Source Sans, vlastiti font organizacije). Otvorene porodice koje su istovremeno i podrazumevani font nekog sistema (Roboto, Noto Sans, Ubuntu, DejaVu, Cantarell) kodiraju se kao `brand_or_custom`.
+  - `os_or_browser_fallback` = font koji dolazi uz operativni sistem ili pregledač i navodi se kao rezerva, te sistemski emoji ili simbol font (Arial, Helvetica, Segoe UI, Menlo, Times New Roman, Apple Color Emoji, Segoe UI Emoji).
+  - `not_a_font_name` = tekst koji nije naziv fonta: ime promenljive, funkcije, tokena ili svojstva, deo koda ili izraza, rezervisano mesto (placeholder), ime komponente. Takav zapis se zadržava samo radi provere.
+  - `nejasno` = iz teksta jedinice i opisa ove stavke ne može da se odluči.
+- **F2. Poklapanje sa katalogom** (kodira se samo ako je F1 `brand_or_custom`; inače `nije_primenljivo`):
+  - tačan `font_id` sa spiska kandidata ako je navedeni naziv ista porodica kao kandidat. Ista porodica znači: isto ime bez obzira na velika/mala slova, razmake i crtice; ime sa oznakom težine ili stila (na primer "Inter-Bold" je porodica Inter); ili opšte poznato ranije ili skraćeno ime iste porodice (na primer Source Sans Pro je ranije ime porodice Source Sans 3). Opšte znanje o preimenovanju koristi se samo za takve poznate slučajeve i označava u "napomena".
+  - `nema_u_katalogu` = nijedan kandidat nije ista porodica.
+  - `nije_primenljivo` = F1 nije `brand_or_custom`.
+  - `nejasno` = ne može da se odluči između dva kandidata ili između kandidata i `nema_u_katalogu`.
+
+## 3. Pravila kodiranja
+
+1. Kodira se navedeni naziv i priloženi tekst jedinice. Zaglavlje (naziv paketa) nije dokaz o ulozi pojedinačnog naziva.
+2. Sličnost naziva nije dovoljna: "Roboto Mono" nije "Roboto", "Source Serif" nije "Source Sans". Kandidat se bira samo ako je to ista porodica.
+3. Različite vrednosti istog naziva u različitim jedinicama su dozvoljene; kodira se svaka deklaracija za sebe.
+4. Sumnjivi slučajevi se kodiraju kao "nejasno" i rešavaju zajedno posle prve runde. Rešenje se beleži u zapisniku sa obrazloženjem.
+5. Svaka promena pravila kodiranja posle početka glavnog kodiranja beleži se sa datumom i razlogom.
+6. Odluka skripta (uloga i poklapanje) nije deo snimka i koder je ne vidi. Kodiranje se poredi sa odlukom skripta tek posle kodiranja.
+
+## 4. Mera slaganja
+
+- Cohenova kapa po stavci za par koder 1 – koder 2 (ChatGPT i Qwen) i za svaki AI koder u odnosu na odluku skripta, prag 0,70 (predlog, ne standard). Vrednost "nejasno" ne ulazi u kapu, ali se broji i prijavljuje.
+- Kapa za F2 računa se samo na deklaracijama kod kojih je F1 `brand_or_custom` kod oba poređena kodera.
+- Uz kapu se prijavljuje sirovo slaganje i interval poverenja (bootstrap po jedinicama, 2000 ponavljanja, seme 42), jer deklaracije unutar jednog paketa nisu nezavisne.
+- Neslaganja AI kodera sa skriptom ne znače da je skript pogrešan; svako neslaganje pregleda čovek recenzent i beleži u zapisniku kome je pravo.
+
+## 5. Ograničenja
+
+- Prva verzija kodbuka; protokol se zaključava tek posle pilota i validacije.
+- Snimak je statički tekst paketa (do 3 isečka po deklaraciji), ne dokaz o tome šta prikazuje stvarna stranica.
+- Uloga "sistemski font" zavisi od spiska uobičajenih sistemskih fontova; ova granica se proverava, a ne pretpostavlja.
+- Kandidati iz kataloga su automatski izabrani; u odnosu na odluku skripta tačan odgovor je među prvih 6 kandidata u svih 374 poklapanja (proverava se u izveštaju).
