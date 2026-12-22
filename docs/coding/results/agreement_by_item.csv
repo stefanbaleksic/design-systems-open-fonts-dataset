@@ -1,0 +1,13 @@
+item,pair,n_units,raw_agreement,n_in_kappa,kappa,kappa_type
+F1,H_A vs H_B,222,220,222,0.983,unweighted
+F1,H_A vs ChatGPT,222,176,222,0.641,unweighted
+F1,H_A vs Qwen,222,169,222,0.587,unweighted
+F1,H_B vs ChatGPT,222,178,222,0.657,unweighted
+F1,H_B vs Qwen,222,171,222,0.603,unweighted
+F1,ChatGPT vs Qwen,222,194,222,0.789,unweighted
+F2,H_A vs H_B,222,217,222,0.968,unweighted
+F2,H_A vs ChatGPT,222,175,222,0.708,unweighted
+F2,H_A vs Qwen,222,170,222,0.671,unweighted
+F2,H_B vs ChatGPT,222,180,222,0.737,unweighted
+F2,H_B vs Qwen,222,175,222,0.700,unweighted
+F2,ChatGPT vs Qwen,222,194,222,0.827,unweighted
